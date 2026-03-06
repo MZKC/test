@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum-symbolic"
+version = "0.1.0"
+description = "Minimal symbolic quantum algebra engine"
+requires-python = ">=3.9"
+dependencies = ["sympy>=1.14"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.4"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
