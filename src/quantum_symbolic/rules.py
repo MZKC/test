@@ -1,16 +1,20 @@
-from sympy import KroneckerDelta
+from sympy import KroneckerDelta, Mul
 
 from .model import Bra, Ket
 
 
 def rewrite_bra_ket(expr):
-    return expr.replace(
-        lambda e: getattr(e, "is_Mul", False)
-        and len(e.args) == 2
-        and isinstance(e.args[0], Bra)
-        and isinstance(e.args[1], Ket),
-        lambda e: KroneckerDelta(e.args[0].args[0], e.args[1].args[0]),
-    )
+    if not getattr(expr, "is_Mul", False):
+        return expr
+
+    factors = list(expr.args)
+    for idx in range(len(factors) - 1):
+        left, right = factors[idx], factors[idx + 1]
+        if isinstance(left, Bra) and isinstance(right, Ket):
+            replacement = KroneckerDelta(left.args[0], right.args[0])
+            new_factors = factors[:idx] + [replacement] + factors[idx + 2 :]
+            return Mul(*new_factors)
+    return expr
 
 
 def apply_rules(expr):
